@@ -50,12 +50,8 @@ impl Sensor for ModelSensor{
             .unwrap_or("RaspberryPiModel.json");
 
         // open file
-        let file = match std::fs::File::open(path){
-            Ok(file) => file,
-            Err(_error) => {
-                return Box::new(None);
-            }
-        };
+        let file = std::fs::File::open(path).expect(&format!("Failed to open model file: {path}"));
+
         // read model file
         let reader = std::io::BufReader::new(file);
         let models: HashMap<String,Model> = match serde_json::from_reader(reader){
