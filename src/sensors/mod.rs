@@ -1566,27 +1566,6 @@ pub struct Term {
     pub last_read_value : Cell<f64>,
 }
 
-/// The terms read from a file and their corresponding coefficients and power
-/// The vectors should all be of the same length, vectors are used since accessing virtual files
-/// multiple times can result in different readings
-/*
-#[cfg(feature = "model")]
-#[derive(Debug, Deserialize, Clone)]
-pub struct FileTerm {
-    // scaling coefficients
-    pub coefficient : Vec<f64>,
-    // powers the terms are raised to
-    pub power: Vec<f64>,
-    // file path
-    pub path: String,
-    // which (whitespace delimited) words corresponds to a term in the file
-    pub word_no: Vec<usize>,
-    // last read val
-    pub previous: Vec<u64>
-}
-
- */
-
 // Deserialization from string to f64
 #[cfg(feature = "model")]
 fn deserialize_f64_from_string<'de, D>(deserializer: D) -> Result<f64, D::Error>

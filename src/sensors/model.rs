@@ -120,7 +120,7 @@ impl RecordReader for Topology {
             // use polynomial model
             output += self.model.polynomial.intercept;
             for i in 0..self.model.polynomial.coefficients.len(){
-                output += self.model.polynomial.coefficients[i]*util.powi(i as i32);
+                output += self.model.polynomial.coefficients[i]*util.powi((i+1) as i32);
             }
 
         }
@@ -140,15 +140,14 @@ impl RecordReader for Topology {
 
 }
 
-// TODO see what to do with these
-impl RecordReader for CPUSocket{
+impl RecordReader for CPUSocket {
     fn read_record(&self) -> Result<Record, Box<dyn Error>> {
-        todo!()
+        Err("The model sensor does not provide per-socket energy readings".into())
     }
 }
 
-impl RecordReader for Domain{
+impl RecordReader for Domain {
     fn read_record(&self) -> Result<Record, Box<dyn Error>> {
-        todo!()
+        Err("The model sensor does not provide per-domain energy readings".into())
     }
 }
