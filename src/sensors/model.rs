@@ -26,16 +26,23 @@ impl ModelSensor{
 }
 
 // returns (cbusy,ctotal)
-fn get_cpu_utilisation()->(u64, u64) {
+/// Return cumulative (busy, total) CPU ticks across all cores.
+fn get_cpu_utilisation() -> (u64, u64) {
     let contents = std::fs::read_to_string("/proc/stat").expect("Error reading /proc/stat");
-    let mut words = contents.split_whitespace().take(5);
-    words.next();
-    let cuser = words.next().unwrap().parse::<u64>().unwrap();
-    let cnice = words.next().unwrap().parse::<u64>().unwrap();
-    let csystem = words.next().unwrap().parse::<u64>().unwrap();
-    let cidle = words.next().unwrap().parse::<u64>().unwrap();
-    let cbusy = cuser+cnice+csystem;
-    (cbusy,cbusy+cidle)
+    let mut ticks = contents.lines().next().unwrap().split_whitespace().skip(1).map(|word| word.parse::<u64>().unwrap());
+
+    let user = ticks.next().unwrap();
+    let nice = ticks.next().unwrap();
+    let system = ticks.next().unwrap();
+    let idle = ticks.next().unwrap();
+    let iowait = ticks.next().unwrap();
+    let irq = ticks.next().unwrap();
+    let softirq = ticks.next().unwrap();
+    let steal = ticks.next().unwrap();
+
+    let busy = user + nice + system + irq + softirq;
+    let total = busy + idle + iowait + steal;
+    (busy, total)
 }
 
 impl Sensor for ModelSensor{
@@ -65,15 +72,6 @@ impl Sensor for ModelSensor{
             .into_values()
             .next()
             .expect("expected exactly one model");
-        /*
-        let mut model: Model = match serde_json::from_reader(reader){
-            Ok(model) => model,
-            Err(_error) => {
-                return Box::new(None);
-            }
-        };
-
-         */
 
         model.use_linear = !self.use_polynomial;
         model.last_reading.set(current_system_time_since_epoch().as_secs_f64());
